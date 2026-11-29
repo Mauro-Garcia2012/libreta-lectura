@@ -9,12 +9,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Compilar
         run: |
+          ls
           unzip -o *.zip
           cd android
           chmod +x gradlew
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
