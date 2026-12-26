@@ -5,19 +5,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - name: Compilar
         run: |
-          ls
-          unzip -o *.zip
+          ls -la
+          # usa el zip subido más recientemente (por si hay varios)
+          Z=$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Usando: $Z"
+          rm -rf android
+          unzip -o "$Z"
           cd android
           chmod +x gradlew
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: libreta-lectura-apk
+          name: libreta-lectura-apk-1.4
           path: android/app/build/outputs/apk/debug/app-debug.apk
